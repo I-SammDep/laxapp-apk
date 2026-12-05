@@ -99,7 +99,7 @@ var e=new KeyboardEvent(on?'keydown':'keyup',{code:code,key:code.slice(-1).toLow
 try{Object.defineProperty(e,'keyCode',{get:function(){return KC[code]}});Object.defineProperty(e,'which',{get:function(){return KC[code]}})}catch(x){}
 document.dispatchEvent(e)}
 function init(){
-var prev=false,tid=null,ox=0,oy=0;
+var prev=false,tid=null,ox=0,oy=0,dR='',dG='',ld=0;
 var st=document.createElement('style');
 st.textContent='.room-view,.roomlist-view{height:100%;margin-top:0}.settings-view{width:100%;max-height:none}body{background:#1a2125}thead tr{display:table-row!important}#lx *{box-sizing:border-box;font-family:inherit}#lx .b{position:fixed;border-radius:50%;z-index:100001}#lx button,#lx select,#lx input{background:#244c6e;color:#fff;border:1px solid #3b6f9c;border-radius:5px;padding:7px 10px;margin:3px;font-size:15px}#lxp{position:fixed;left:0;top:0;width:100%;height:52vh;z-index:99999;background:#1a2125;color:#fff;overflow:auto;padding:10px 18px;border-bottom:3px solid #c13535;display:none;font-size:15px}#lxp h1{text-align:center;margin:0 0 6px;font-size:22px}#lxp label{display:block;margin:5px 0}#lxx{position:absolute;top:6px;right:8px}#lxu{position:fixed;left:50%;top:30%;transform:translateX(-50%);z-index:100002;background:#1a2125;border:2px solid #c13535;border-radius:8px;padding:14px;color:#fff;display:none}';
 document.head.appendChild(st);
@@ -108,7 +108,7 @@ var r=document.createElement('div');r.id='lx';
 r.innerHTML='<div class="b" id="lxk" style="background:#1f9d55;display:none;touch-action:none"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:28px">⚽</div></div>'
 +'<div id="lxz" style="position:fixed;z-index:99997;touch-action:none;display:none"></div>'
 +'<div class="b" id="lxb" style="display:none;background:#ffffff33;border:2px solid #ffffff66;pointer-events:none"><div id="lxn" style="position:absolute;border-radius:50%;background:#ffffffaa"></div></div>'
-+'<div id="lxp"><h1>LexApp</h1><button id="lxx">Back</button><div><button data-t="0">Controles</button><button data-t="1">Perfiles</button></div><div id="s0"></div><div id="s1" style="display:none"></div></div>'
++'<div id="lxp"><h1>LexApp</h1><button id="lxx">Back</button><div><button data-t="0">Controles</button><button data-t="1">Perfiles</button><button data-t="2">Diagnóstico</button></div><div id="s0"></div><div id="s1" style="display:none"></div><div id="s2" style="display:none"></div></div>'
 +'<div id="lxu"><div>Pega el link de la sala (o su código):</div><input id="lxui" style="width:70vw"><div><button id="lxug">Entrar</button><button id="lxuc">Cancelar</button></div></div>';
 document.body.appendChild(r);
 var K=$('lxk'),Z=$('lxz'),B=$('lxb'),N=$('lxn'),Pn=$('lxp'),U=$('lxu');
@@ -116,11 +116,14 @@ function rng(l,k,a,b,s){return '<label>'+l+': <span id="v_'+k+'">'+c[k]+'</span>
 $('s0').innerHTML='<label>Joystick: <select data-k="mode"><option value="float">Flotante</option><option value="fixed">Fijo</option></select></label>'+rng('Tamaño joystick','js',90,300,5)+rng('Tamaño patada','ks',60,220,5)+rng('Opacidad','op',.1,1,.05)+rng('Margen joystick (lateral, %)','mj',0,30,.5)+rng('Margen patada (lateral, %)','mk',0,30,.5)+rng('Margen inferior (%)','mb',0,40,.5)+rng('Escala del menú de sala','ms',.8,1.6,.05)+'<label>Chat: <select data-k="chat"><option value="0">Compacto (recomendado)</option><option value="1">Oculto durante la partida</option><option value="2">Oculto siempre</option><option value="3">Normal (original)</option></select></label>'+'<label>Resolución (menos = más rendimiento, reinicia): <select data-k="res"><option value="1">100%</option><option value="0.75">75%</option><option value="0.5">50%</option></select></label>';
 $('s0').querySelector('[data-k=mode]').value=c.mode;$('s0').querySelector('[data-k=res]').value=String(c.res);$('s0').querySelector('[data-k=chat]').value=String(c.chat);
 $('s1').innerHTML='<div>Nick <input id="lxnk"> Auth <input id="lxau" style="width:50%"></div><div>Nombre del perfil <input id="lxpn"><button id="lxcur">Cargar actual</button><button id="lxsv">Guardar</button></div><div id="lxl"></div>';
-function ac(){var t='.lx-lobby .room-view{overflow-y:auto!important}.lx-lobby .room-view>.container{max-height:none!important;zoom:'+c.ms+'}.lx-lobby .room-view button{min-height:38px}.player-list-item{touch-action:none}';
-if(c.chat!=3)t+='.lx-lobby .chatbox-view{height:24vh!important;max-height:24vh!important;flex:none!important;font-size:.85rem}';
+function ac(){var t='.lx-lobby .room-view{overflow-y:auto!important}.lx-lobby .room-view>.container{height:auto!important;min-height:500px!important;max-height:none!important;zoom:'+c.ms+'}.lx-lobby .room-view button{min-height:38px}.player-list-item,.drag,[draggable="true"]{touch-action:none}.drag{position:relative}.drag::after{content:"";position:absolute;left:-30px;right:-30px;top:-18px;bottom:-18px}';
+if(c.chat!=3)t+='.lx-lobby .chatbox-view{max-height:26vh!important;font-size:.85rem}';
 if(c.chat==1)t+='.lx-play .chatbox-view{display:none!important}';
 if(c.chat==2)t+='.chatbox-view{display:none!important}';
 sc.textContent=t}
+$('s2').innerHTML='<div>Entra a una sala (con los menús abiertos) y vuelve aquí. Pulsa Copiar y pega el texto en el chat con Claude. <button id="lxdc">Copiar</button></div><textarea id="lxdt" readonly style="width:100%;height:30vh;background:#0e1316;color:#9fd;font:11px monospace"></textarea>';
+$('lxdc').onclick=function(){var t=$('lxdt');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}};
+function dump(el,d){if(d>9)return'';var cl=(typeof el.className=='string'&&el.className.trim())?'.'+el.className.trim().replace(/\s+/g,'.'):'',h=el.getAttribute('data-hook');var s2=' '.repeat(d)+el.tagName.toLowerCase()+cl+(h?'[h='+h+']':'')+(el.draggable?'[draggable]':'')+'\n';for(var i=0;i<el.children.length&&i<7;i++)s2+=dump(el.children[i],d+1);return s2}
 function lay(){var W=innerWidth,Hh=innerHeight,bt=c.mb/100*Hh,jl=c.mj/100*W;
 K.style.width=K.style.height=c.ks+'px';K.style.left=(W-c.mk/100*W-c.ks)+'px';K.style.top=(Hh-bt-c.ks)+'px';K.style.opacity=c.op;
 B.style.width=B.style.height=c.js+'px';B.style.opacity=c.op;
@@ -144,7 +147,7 @@ Z.addEventListener('touchend',te,O);Z.addEventListener('touchcancel',te,O);
 K.addEventListener('touchstart',function(e){e.preventDefault();hold('KeyX',true)},O);
 K.addEventListener('touchend',function(e){e.preventDefault();hold('KeyX',false)},O);
 K.addEventListener('touchcancel',function(){hold('KeyX',false)},O);
-function tab(i){for(var j=0;j<2;j++)$('s'+j).style.display=j==i?'block':'none';if(i==1)rp()}
+function tab(i){for(var j=0;j<3;j++)$('s'+j).style.display=j==i?'block':'none';if(i==1)rp();if(i==2)$('lxdt').value=(dR||'(entra primero a una sala y vuelve aquí)')+'\n---GAME---\n'+(dG||'')}
 function openP(){Pn.style.display='block';prev=true;lay();tab(0)}
 $('lxx').onclick=function(){Pn.style.display='none';prev=false};
 Pn.querySelectorAll('[data-t]').forEach(function(b){b.onclick=function(){tab(+b.dataset.t)}});
@@ -157,12 +160,14 @@ if(u!=null){L.setItem('player_auth_key',a[u].a);L.setItem('player_name',a[u].k);
 if(d!=null){a.splice(d,1);sv('prof',a);rp()}});
 $('lxuc').onclick=function(){U.style.display='none'};
 $('lxug').onclick=function(){var v=$('lxui').value,m=v.match(/[?&]c=([^&#\s]+)/),id=m?m[1]:v.trim();if(!id)return;U.style.display='none';(window.top||window).location.replace('https://www.haxball.com/play?c='+id)};
-var dr=null;
+var dr=null,dt=null;
 function mev(type,x,y,el){el.dispatchEvent(new MouseEvent(type,{bubbles:true,cancelable:true,clientX:x,clientY:y,screenX:x,screenY:y,button:0,buttons:type=='mouseup'||type=='click'?0:1,view:window}))}
+function dev(type,x,y,el){try{el.dispatchEvent(new DragEvent(type,{bubbles:true,cancelable:true,clientX:x,clientY:y,dataTransfer:dt,view:window}))}catch(e){}}
 function elAt(x,y,f){return document.elementFromPoint(x,y)||f}
-document.addEventListener('touchstart',function(e){var it=e.target.closest&&e.target.closest('.player-list-item');if(!it||!Q('.room-view'))return;var t=e.changedTouches[0];e.preventDefault();dr={id:t.identifier,x:t.clientX,y:t.clientY,mv:false,el:it};mev('mousedown',t.clientX,t.clientY,it)},O);
-document.addEventListener('touchmove',function(e){if(!dr)return;for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];if(t.identifier!=dr.id)continue;e.preventDefault();if(Math.abs(t.clientX-dr.x)+Math.abs(t.clientY-dr.y)>8)dr.mv=true;mev('mousemove',t.clientX,t.clientY,elAt(t.clientX,t.clientY,dr.el))}},O);
-function dend(e){if(!dr)return;for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];if(t.identifier!=dr.id)continue;e.preventDefault();var el=elAt(t.clientX,t.clientY,dr.el);mev('mouseup',t.clientX,t.clientY,el);if(!dr.mv)mev('click',t.clientX,t.clientY,el);dr=null}}
+document.addEventListener('touchstart',function(e){var it=e.target.closest&&e.target.closest('.drag,.player-list-item,[draggable="true"]');if(!it)return;var h=it.classList.contains('drag');if(!h&&!Q('.room-view'))return;var t=e.changedTouches[0];e.preventDefault();dr={id:t.identifier,x:t.clientX,y:t.clientY,mv:false,el:it,h:h,ds:false,last:null};mev('mousedown',t.clientX,t.clientY,it)},O);
+document.addEventListener('touchmove',function(e){if(!dr)return;for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];if(t.identifier!=dr.id)continue;e.preventDefault();var x=t.clientX,y=t.clientY;if(Math.abs(x-dr.x)+Math.abs(y-dr.y)>8)dr.mv=true;var el=elAt(x,y,dr.el);mev('mousemove',x,y,el);
+if(!dr.h&&dr.mv){if(!dr.ds){dr.ds=true;try{dt=new DataTransfer()}catch(e2){dt=null}dev('dragstart',x,y,dr.el)}if(el!==dr.last){if(dr.last)dev('dragleave',x,y,dr.last);dev('dragenter',x,y,el);dr.last=el}dev('dragover',x,y,el)}}},O);
+function dend(e){if(!dr)return;for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];if(t.identifier!=dr.id)continue;e.preventDefault();var x=t.clientX,y=t.clientY,el=elAt(x,y,dr.el);mev('mouseup',x,y,el);if(dr.ds){dev('drop',x,y,el);dev('dragend',x,y,dr.el)}else if(!dr.mv)mev('click',x,y,el);dr=null}}
 document.addEventListener('touchend',dend,O);document.addEventListener('touchcancel',dend,O);
 function mk(h,html,fn){var b=document.createElement('button');b.setAttribute('data-hook',h);b.innerHTML=html;b.addEventListener('click',fn);return b}
 function filt(){var i=H('lx-si');if(!i)return;var q=i.value.toLowerCase();document.querySelectorAll('.roomlist-view tr').forEach(function(t){var n=t.querySelector('span[data-hook="name"]');if(n)t.style.display=n.textContent.toLowerCase().indexOf(q)<0?'none':''})}
@@ -177,6 +182,7 @@ if(!H('lx-menu')){var s=H('settings'),b=mk('lx-menu','<i class="icon-cog"></i><d
 filt()}
 if(Q('.settings-view')){var ib=H('inputbtn');if(ib&&!H('lx-menu2')){var n=ib.cloneNode(true);n.setAttribute('data-hook','lx-menu2');n.innerHTML='<i class="icon-cog"></i><div>LexApp</div>';n.addEventListener('click',openP);after(ib,n)}}
 var pl=!!Q('.game-view')&&!Q('.room-view')&&!Q('.settings-view')&&!Q('.roomlist-view')&&!Q('.choose-nickname-view')&&!Q('.disconnected-view');
+if(Date.now()-ld>2500){ld=Date.now();var rv=Q('.room-view'),gv=Q('.game-view');if(rv)dR=dump(rv,0).slice(0,6000);if(gv&&!rv)dG=dump(gv,0).slice(0,3000)}
 var de=document.documentElement;de.classList.toggle('lx-play',pl);de.classList.toggle('lx-lobby',!!Q('.room-view'));
 var show=pl&&!prev;
 K.style.display=(show||prev)?'block':'none';Z.style.display=show?'block':'none';
