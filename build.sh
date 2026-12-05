@@ -85,7 +85,7 @@ public class MainActivity extends Activity {
 EOF
 cat > app/src/main/assets/overlay.js <<'EOF'
 (function(){
-if(window.top===window||window.__lex)return;window.__lex=1;
+if((window.top===window&&location.hostname==='www.haxball.com')||window.__lex)return;window.__lex=1;
 var P='lex_',L=localStorage;
 function g(k,d){try{var v=JSON.parse(L.getItem(P+k));return v==null?d:v}catch(e){return d}}
 function sv(k,v){L.setItem(P+k,JSON.stringify(v))}
@@ -135,7 +135,7 @@ Z.addEventListener('touchend',te,O);Z.addEventListener('touchcancel',te,O);
 K.addEventListener('touchstart',function(e){e.preventDefault();hold(88,true)},O);
 K.addEventListener('touchend',function(e){e.preventDefault();hold(88,false)},O);
 K.addEventListener('touchcancel',function(e){hold(88,false)},O);
-setInterval(function(){var cv=document.querySelector('canvas'),p=!!(cv&&cv.getClientRects().length>0);
+setInterval(function(){if(!r.isConnected&&document.body)document.body.appendChild(r);if(!st.isConnected&&document.head)document.head.appendChild(st);var cv=document.querySelector('canvas'),p=!!(cv&&cv.getClientRects().length>0);
 K.style.display=Z.style.display=p?'block':'none';
 B.style.display=p&&(c.mode=='fixed'||tid!=null)?'block':'none';
 if(!p&&tid!=null)end()},500);
